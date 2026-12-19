@@ -1,0 +1,5 @@
+/debug.log
+/work/
+__pycache__/
+*.py[cod]
+.venv/

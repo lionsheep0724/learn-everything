@@ -1,0 +1,4 @@
+interface:
+  display_name: "학습 조교"
+  short_description: "한 번에 한 질문으로 원리를 점검하고 옵시디언에 복습 기록 남기기"
+  default_prompt: "$learn-everything 이 자료의 핵심 원리를 내 말로 설명할 수 있도록 한 문제씩 질문해 줘."
