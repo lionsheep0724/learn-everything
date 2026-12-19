@@ -7,13 +7,15 @@
 Codex에 아래처럼 요청하세요. 비공개 저장소는 설치하는 사람의 GitHub 계정에 읽기 권한이 필요합니다.
 
 ```text
-$skill-installer https://github.com/lionsheep0724/learn-everything/tree/main/learn-everything 에서 스킬을 설치해 줘.
+$skill-installer https://github.com/lionsheep0724/learn-everything/tree/main/learn-everything 에서 스킬을 설치해 줘. 설치한 SKILL.md와 references/setup.md를 읽고 PDF 환경과 옵시디언 연결도 점검해 줘.
 ```
+
+에이전트가 기존 환경을 확인하고 필요한 PDF 패키지만 전용 가상환경에 설치합니다. 설치 권한이 필요하거나 보관함이 여러 개라면 확인을 요청할 수 있습니다. [환경 설정과 검증 절차](learn-everything/references/setup.md)
 
 직접 설치할 때는 `learn-everything/` 폴더 전체를 `$CODEX_HOME/skills/` 아래로 복사합니다. CODEX_HOME을 설정하지 않았다면 `~/.codex/skills/learn-everything/SKILL.md`가 있어야 합니다. 설치 후 새 세션에서 호출하세요.
 
 ```text
-$learn-everything 이 글의 핵심 주장을 내가 이해했는지 한 문제씩 확인해 줘.
+$learn-everything 처음 사용할 수 있도록 전체 환경을 설정하고 검증해 줘.
 ```
 
 ## 강의자료로 공부하기

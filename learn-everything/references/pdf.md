@@ -1,6 +1,6 @@
 # PDF 등록과 조회
 
-경로는 설치된 스킬 폴더 기준이다. Python 3.10 이상을 사용한다. PDF용 가상환경은 `~/.codex/venvs/learn-everything`을 우선 확인한다. Windows는 그 아래 `Scripts/python.exe`, macOS와 Linux는 `bin/python`이다. 다른 환경에 두 패키지가 설치돼 있으면 그 환경도 사용할 수 있다. 다음 명령의 python은 해당 실행 파일이다.
+경로는 설치된 스킬 폴더 기준이다. 다음 명령의 python은 [환경 설정과 검증](setup.md)에서 확인한 전용 환경의 Python이다.
 
 ## 등록 여부 확인
 
@@ -11,12 +11,7 @@ python -X utf8 scripts/pdf.py info "원본.pdf"
 
 lookup은 파일 내용으로 기존 자료를 찾는다. 결과가 경로면 개요와 페이지 인덱스만 먼저 읽고 관련 부분을 검색한다. 파일명이 바뀌어도 기존 노트를 사용한다. 확인만 요청했거나 보관함이 없으면 lookup과 register를 생략한다.
 
-PDF 도구가 없으면 이미 사용 가능한 로컬 PDF 열람 도구를 활용한다. 설치가 필요하면 다음과 같이 스킬 밖의 전용 가상환경을 사용한다. 시스템 Python 설정은 바꾸지 않는다.
-
-```text
-python -m venv <가상환경경로>
-<가상환경의 Python> -m pip install -r requirements.txt
-```
+PDF 도구가 없으면 설정 지침에 따라 준비한다. 설치할 수 없으면 이미 사용 가능한 로컬 PDF 열람 도구로 확인 가능한 부분부터 진행한다.
 
 ## 첫 등록
 
