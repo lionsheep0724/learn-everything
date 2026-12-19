@@ -84,6 +84,41 @@ def archive(src, vault):
     return pdf, note, key
 
 
+def study_sections(overview, pdf, page_count):
+    """Build two views of the same source-backed facts without extra files."""
+    guide, cards, rows = [], [], []
+    seen = set()
+    for line in overview:
+        if not line.startswith("@card|"):
+            guide.append(line)
+            continue
+        parts = [field.strip() for field in line.split("|")]
+        if len(parts) != 6 or not all(parts) or not parts[1].isdecimal():
+            raise ValueError("카드 형식은 @card|쪽수|검색어|질문|답|구별 기준 입니다.")
+        _, page, term, question, answer, distinction = parts
+        if not 1 <= int(page) <= page_count:
+            raise ValueError(f"카드 근거 쪽수 범위 오류 ({page})")
+        normalized = " ".join(question.casefold().split())
+        if normalized in seen:
+            raise ValueError(f"중복 질문 ({question})")
+        seen.add(normalized)
+        link = f"[[학습 자료/{pdf.name}#page={int(page)}|p.{int(page)}]]"
+        hint = "" if distinction == "-" else f"\n> **구별 기준**　{distinction}"
+        cards.append(f"**{len(cards)+1}. {question}**\n\n> [!check]- 정답 확인\n"
+                     f"> {answer}{hint}\n> \n> {link}")
+        table_link = link.replace("|", r"\|")
+        rows.append(f"| {term} | {answer} | {distinction} | {table_link} |")
+    if not guide:
+        raise ValueError("학습 지도 내용이 필요합니다.")
+    intro = "## 학습 지도\n\n" + "\n".join(guide)
+    if not cards:
+        return intro
+    return ("[[#셀프 테스트]] · [[#암기 요약표]] · [[#학습 지도]] · [[#페이지별 인덱스]]\n\n"
+            "## 셀프 테스트\n\n" + "\n\n".join(cards) +
+            "\n\n## 암기 요약표\n\n| 용어 · 검색어 | 핵심 답 | 구별 기준 | 근거 |\n"
+            "| --- | --- | --- | --- |\n" + "\n".join(rows) + "\n\n" + intro)
+
+
 def register(src, doc, pdf, note, key):
     lines = [s.strip() for s in sys.stdin.buffer.read().decode("utf-8-sig").splitlines() if s.strip()]
     if len(lines) < len(doc) + 1:
@@ -91,7 +126,7 @@ def register(src, doc, pdf, note, key):
     overview, entries = lines[:-len(doc)], lines[-len(doc):]
     if any(re.match(r"^\d+\s*\|", line) for line in overview):
         raise ValueError("개요와 페이지 설명의 경계를 확인하세요.")
-    guide = "\n".join(overview)
+    guide = study_sections(overview, pdf, len(doc))
     index, raw = [], []
     for i in range(len(doc)):
         n = i + 1
@@ -107,7 +142,7 @@ def register(src, doc, pdf, note, key):
             raw.append(f"### p.{n}\n\n{literal}")
     body = (f"---\ntags: [learning-source]\npages: {len(doc)}\nsha256: '{key}'\n---\n\n"
             f"# {pdf.stem.rsplit(' - ', 1)[0]}\n\n[[학습 자료/{pdf.name}|원본 PDF]]\n\n"
-            f"## 학습 지도\n\n{guide}\n\n## 페이지별 인덱스\n\n" + "\n".join(index)
+            f"{guide}\n\n## 페이지별 인덱스\n\n" + "\n".join(index)
             + "\n\n## PDF 내장 텍스트\n\n" + "\n\n".join(raw) + "\n")
     pdf.parent.mkdir(exist_ok=True)
     if not pdf.exists():
