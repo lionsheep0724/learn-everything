@@ -22,7 +22,42 @@ def milliseconds(stamp):
     return ((int(h) * 60 + int(m)) * 60 + int(s)) * 1000 + int(fraction.ljust(3, "0"))
 
 
+def read_slides(source):
+    try:
+        from pptx import Presentation
+        from pptx.enum.shapes import MSO_SHAPE_TYPE
+    except ImportError as err:
+        raise ValueError("PPTX 분석에는 requirements-slides.txt 설치가 필요합니다.") from err
+
+    def parts(shapes):
+        for shape in shapes:
+            if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+                yield from parts(shape.shapes)
+            elif shape.has_table:
+                for row in shape.table.rows:
+                    yield " | ".join(cell.text for cell in row.cells)
+            elif shape.has_text_frame:
+                yield shape.text.strip()
+            else:
+                yield "[그림·차트 등 원본 확인 필요]"
+
+    slides = []
+    for i, slide in enumerate(Presentation(str(source)).slides, 1):
+        lines = list(parts(slide.shapes))
+        if slide.has_notes_slide:
+            notes = slide.notes_slide.notes_text_frame
+            if notes is not None and notes.text.strip():
+                lines.append("[발표자 노트] " + notes.text.strip())
+        text = "\n".join(filter(None, lines))
+        slides.append((f"슬라이드 {i}", text or "[본문 텍스트 없음 · 원본 확인 필요]"))
+    if not slides:
+        raise ValueError("슬라이드가 없습니다.")
+    return slides
+
+
 def read_segments(source, encoding):
+    if source.suffix.lower() == ".pptx":
+        return read_slides(source)
     raw = source.read_text(encoding=encoding).lstrip("\ufeff").strip()
     if not raw:
         raise ValueError("빈 자료입니다.")
@@ -154,7 +189,7 @@ def main():
                 print(note if note.exists() else "미등록")
                 return
         data = args.transcript or args.file
-        sections = read_segments(data, args.encoding) if data.suffix.lower() in TEXT | SUBS else []
+        sections = read_segments(data, args.encoding) if data.suffix.lower() in TEXT | SUBS | {".pptx"} else []
         if args.action == "read":
             if not sections:
                 raise ValueError("이 형식은 직접 판독하거나 --transcript로 자막·전사문을 지정하세요.")
