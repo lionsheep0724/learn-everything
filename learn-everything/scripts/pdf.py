@@ -8,7 +8,7 @@ import sys
 
 sys.dont_write_bytecode = True
 from notes import vault_root
-from study_source import archive, save_pair, study_sections
+from study_source import archive, check_note, save_pair, study_sections
 
 
 def pages(doc, first, count):
@@ -96,6 +96,9 @@ def main():
         if args.action in ("lookup", "register"):
             pdf, note, key = archive(args.pdf, vault_root(args.vault))
             if note.exists() or args.action == "lookup":
+                if args.action == "register":
+                    check_note(note)
+                    print("기존 노트 유지")
                 print(note if note.exists() else "미등록")
                 return
         import pypdfium2 as pdfium

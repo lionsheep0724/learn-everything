@@ -63,11 +63,34 @@ def study_sections(overview, sources, index_title):
         raise ValueError("학습 지도 내용이 필요합니다.")
     intro = "## 학습 지도\n\n" + "\n".join(guide)
     if not cards:
-        return intro
+        raise ValueError("셀프 테스트와 암기 요약표에 근거가 있는 @card가 필요합니다. 판독 전에는 archive만 사용하세요.")
     return ("[[#셀프 테스트]] · [[#암기 요약표]] · [[#학습 지도]] · [[#" + index_title + "]]\n\n"
             "## 셀프 테스트\n\n" + "\n\n".join(cards) +
             "\n\n## 암기 요약표\n\n| 용어 · 검색어 | 핵심 답 | 구별 기준 | 근거 |\n"
             "| --- | --- | --- | --- |\n" + "\n".join(rows) + "\n\n" + intro)
+
+
+def check_note(note):
+    """Check generated sections without counting headings in the source text."""
+    if not note.is_file():
+        raise ValueError(f"자료 노트 미등록 · {note}")
+    found = set()
+    section = ""
+    with note.open(encoding="utf-8-sig") as content:
+        for line in content:
+            if line.startswith("## "):
+                section = line[3:].strip()
+            elif section == "학습 지도" and line.strip() and not line.startswith("    "):
+                found.add(section)
+            elif section == "셀프 테스트" and line.startswith("> [!check]-"):
+                found.add(section)
+            elif (section == "암기 요약표" and line.startswith("| ")
+                  and not line.startswith(("| ---", "| 용어 · 검색어")) and line.count("|") >= 5):
+                found.add(section)
+            if len(found) == 3:
+                return
+    missing = [name for name in ("학습 지도", "암기 요약표", "셀프 테스트") if name not in found]
+    raise ValueError(f"{note} · 누락 또는 형식 확인 필요 · {', '.join(missing)}")
 
 
 def preserve(src, original, key):
@@ -84,4 +107,5 @@ def save_pair(src, original, note, key, body):
     preserve(src, original, key)
     with note.open("x", encoding="utf-8") as f:
         f.write(body)
+    check_note(note)
     print(note)

@@ -7,7 +7,7 @@ import unicodedata
 
 sys.dont_write_bytecode = True
 from notes import vault_root
-from study_source import archive, preserve, save_pair, study_sections
+from study_source import archive, check_note, preserve, save_pair, study_sections
 
 TEXT = {".txt", ".md", ".markdown"}
 SUBS = {".vtt", ".srt"}
@@ -113,7 +113,7 @@ def search(vault, query, limit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("archive", "read", "lookup", "register", "find"))
+    parser.add_argument("action", choices=("archive", "read", "lookup", "register", "find", "check"))
     parser.add_argument("source", help="자료 경로 또는 find 검색어")
     parser.add_argument("--vault", type=Path)
     parser.add_argument("--transcript", type=Path)
@@ -134,6 +134,10 @@ def main():
         if args.action != "read":
             vault = vault_root(args.vault)
             original, note, key = archive(args.file, vault)
+            if args.action == "check":
+                check_note(note)
+                print(note)
+                return
             if args.action in ("archive", "register"):
                 preserve(args.file, original, key)
                 print(original)
@@ -144,6 +148,9 @@ def main():
                 if args.action == "archive":
                     return
             if note.exists() or args.action == "lookup":
+                if args.action == "register":
+                    check_note(note)
+                    print("기존 노트 유지")
                 print(note if note.exists() else "미등록")
                 return
         data = args.transcript or args.file
